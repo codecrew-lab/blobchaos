@@ -1,0 +1,19 @@
+{
+  "name": "Blob Chaos",
+  "short_name": "Blob Chaos",
+  "description": "A chaotic arcade game. Beat the bosses, change the world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a0638",
+  "theme_color": "#1a0638",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
