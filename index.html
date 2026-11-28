@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0638">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Blob Chaos</title>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 <style>
@@ -83,6 +86,7 @@ button:active{transform:translateY(4px);box-shadow:0 2px 0 #b8940a}
 button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){h1{animation:none}}
 #svb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;font-size:14px;padding:10px 18px;background:rgba(0,0,0,.55);color:#fff;box-shadow:none}
+#install{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:12;font:800 13px/1 system-ui,sans-serif;letter-spacing:.04em;padding:11px 15px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:var(--mint);color:#12042a;box-shadow:0 4px 0 #1f9f78;display:inline-flex;align-items:center;gap:7px;cursor:pointer}#install[hidden]{display:none}#install svg{width:16px;height:16px;display:block}
 .coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.14em;background:radial-gradient(circle at 32% 28%,#fff6b0 0,#ffd23a 38%,#e09a12 100%);border:.09em solid #b86e00;box-shadow:inset 0 0 0 .13em #ffe27a,inset 0 0 0 .2em rgba(184,110,0,.55),0 1px 0 rgba(0,0,0,.5);position:relative}.coin::after{content:"";position:absolute;left:50%;top:50%;width:.2em;height:.42em;transform:translate(-50%,-50%);background:#b86e00;border-radius:.1em;opacity:.8}
 #cn{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:8;font-size:clamp(15px,3.4vw,22px);color:var(--zap);text-shadow:0 2px 0 rgba(0,0,0,.5);pointer-events:none}
 #shop,#gshop{position:fixed;inset:0;z-index:20;overflow:auto;background:#12042a;display:none;flex-direction:column;align-items:center;gap:14px;padding:calc(24px + env(safe-area-inset-top,0px)) 14px 30px}#shop.on,#gshop.on{display:flex}
@@ -97,6 +101,7 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 </style>
 </head>
 <body>
+<button id="install" type="button" aria-label="Install Blob Chaos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>INSTALL</span></button>
 <canvas id="c"></canvas>
 <div id="cn"><i class="coin"></i> 0</div>
 <div id="hud"><span id="sc">0</span><span id="tm" style="position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:15px;opacity:.85;pointer-events:none">0:00</span><span id="combo"></span><span id="lv">♥♥♥</span></div>
@@ -1743,6 +1748,46 @@ let god=false,nocd=false;var infAmmo=false;
 })();
 
 
+</script>
+<script>
+(() => {
+  const installButton = document.getElementById('install');
+  let installPrompt = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    installButton.hidden = true;
+  } else {
+    installButton.hidden = false;
+  }
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+  installButton.addEventListener('click', async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      return;
+    }
+    if (isIOS) {
+      alert('To install Blob Chaos on your iPhone or iPad:\n1. Tap the Share button in Safari.\n2. Choose “Add to Home Screen”.\n3. Tap Add.');
+    } else {
+      alert('To install Blob Chaos, open your browser menu and choose “Install app” or “Add to Home screen”.');
+    }
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch((error) => console.warn('Offline support unavailable:', error));
+    });
+  }
+})();
 </script>
 </body>
 </html>
