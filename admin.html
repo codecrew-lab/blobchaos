@@ -98,8 +98,13 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 <style id="pwa-install-style">
 #pwaInstallBtn{position:fixed;right:16px;top:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font:700 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 22px #0008;cursor:pointer;visibility:visible;opacity:1}#pwaInstallBtn[hidden]{display:none!important}#pwaInstallBtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
 </style>
+
+<style id="install-button-fix">
+#install{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;right:14px!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:11px 15px!important;min-height:42px!important;border:2px solid rgba(255,255,255,.8)!important;border-radius:999px!important;background:#3dffc0!important;color:#12042a!important;font:800 13px/1 system-ui,sans-serif!important;box-shadow:0 4px 0 #1f9f78!important;cursor:pointer!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}#install[hidden]{display:none!important}
+</style>
 </head>
 <body>
+<button id="install" type="button" aria-label="Install Blob Chaos">⬇ INSTALL APP</button>
 <canvas id="c"></canvas>
 <div id="cn"><i class="coin"></i> 0</div>
 <div id="hud"><span id="sc">0</span><span id="tm" style="position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:15px;opacity:.85;pointer-events:none">0:00</span><span id="combo"></span><span id="lv">♥♥♥</span></div>
@@ -1936,9 +1941,10 @@ setInterval(()=>{if(running&&!over&&P){if(god){lives=MAXL;P.inv=Math.max(P.inv||
 
 </script>
 
-<button id="pwaInstallBtn" type="button" aria-label="Install Blob Chaos">⬇ Install App</button>
-<script id="pwa-install-script">
-(()=>{const b=document.getElementById('pwaInstallBtn');if(!b)return;let deferred=null;const ua=navigator.userAgent;const ios=/iphone|ipad|ipod/i.test(ua)&&!window.MSStream;const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(standalone){b.hidden=true;return;}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;b.hidden=false;});window.addEventListener('appinstalled',()=>{deferred=null;b.hidden=true;});b.addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice;}catch(_){}deferred=null;return;}if(ios){alert('To install Blob Chaos: open this page in Safari, tap Share, choose “Add to Home Screen”, then tap Add.');}else{alert('To install Blob Chaos, open your browser menu (⋮) and choose “Install app” or “Add to Home screen”. If that option is missing, open the site over HTTPS and try again.');}});if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service worker registration failed',err)));}})();
+
+
+<script id="install-button-handler">
+(()=>{const b=document.getElementById('install');if(!b)return;let deferred=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(standalone){b.hidden=true;return;}window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;b.hidden=false;});window.addEventListener('appinstalled',()=>{deferred=null;b.hidden=true;});b.addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice;}catch(_){}deferred=null;return;}if(ios){alert('To install Blob Chaos: open this page in Safari, tap Share, choose “Add to Home Screen”, then tap Add.');}else{alert('Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If it is unavailable, check that this page is opened over HTTPS.');}});if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service worker registration failed',err)));}})();
 </script>
 </body>
 </html>
