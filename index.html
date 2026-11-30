@@ -149,7 +149,7 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
   <div class="row"><button id="ab" class="sm">Ability</button></div>
 </div>
 <div id="end" class="off"><h1 id="et">BLOB DOWN!</h1><div id="ecard"></div><div id="enm"><span id="nsm" style="font-family:system-ui,sans-serif;font-weight:700;font-size:15px;max-width:30ch"></span><button id="sv" class="sm">Save score</button></div><div class="row"><button id="again">Again</button><button id="mn" class="sm">Menu</button></div></div>
-<div id="si" class="off"><h1 id="sih">SIGN IN</h1><p id="sit">Sign in or create an account to access global scores and Score Race.</p><input id="sin" maxlength="12" placeholder="player name (max 12)" aria-label="Player name" autocomplete="nickname"><input id="siemail" type="email" placeholder="Email address" autocomplete="email"><input id="sipass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password"><div id="sie" role="alert"></div><div class="row"><button id="sgo">Sign in</button><button id="scx" class="sm">Cancel</button></div><div class="row"><button id="authswitch" class="sm">Create an account</button></div></div>
+<div id="si" class="off"><h1 id="sih">SIGN IN</h1><p id="sit">Sign in or create an account to access global scores and Score Race.</p><input id="sin" maxlength="12" placeholder="player name (max 12)" aria-label="Player name" autocomplete="nickname"><input id="siemail" type="email" placeholder="Email address" autocomplete="email"><input id="sipass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password"><div id="sie" role="alert"></div><div class="row"><button id="sgo">Sign in</button><button id="scx" class="sm">Cancel</button></div><div class="row"><button id="authswitch" class="sm">Create an account</button><button id="resendConfirm" class="sm" style="display:none">Resend confirmation</button></div></div>
 <div id="race" class="off"><div id="racebox"><h2>🏁 SCORE RACE</h2><p>Play separately. Same mode. Highest score wins.</p><div id="racehome"><div class="raceactions"><button id="racecreate">Create room</button><button id="racejoin">Join room</button></div><input id="racecodein" maxlength="6" placeholder="Enter 6-character room code" style="text-transform:uppercase;text-align:center;letter-spacing:4px"><div id="racemsg" role="status"></div></div><div id="raceactive" style="display:none"><div id="racecode"></div><div id="racestatus">Waiting for players…</div><div id="raceplayers"></div><div class="raceactions"><button id="racestart">Start race</button><button id="racecopy" class="sm">Copy code</button><button id="raceclose" class="sm">Close</button></div><p id="racehint" style="font-size:13px"></p></div><div class="raceactions"><button id="raceback" class="sm">Back to game</button></div></div></div>
 <div id="lb" class="off"><h1 id="lbt">Classic</h1><div id="lbl"></div><div class="row"><button id="so" class="sm"></button><button id="lbx" class="sm">Back</button></div></div>
 <button id="svb" style="display:none">💾 SAVE</button>
@@ -1715,9 +1715,28 @@ function who(){$('so').textContent=authUser?'Sign out ('+(prof?.n||authUser.emai
 function setAuthUser(user){authUser=user||null;playerId=user?.id||'';const meta=user?.user_metadata||{};if(user){prof={n:(meta.display_name||user.email?.split('@')[0]||'Player').slice(0,12)};SV('blobProf',prof)}else{prof=null;try{localStorage.removeItem('blobProf')}catch(e){}}who()}
 supa.auth.getSession().then(({data})=>setAuthUser(data.session?.user||null));
 supa.auth.onAuthStateChange((_event,session)=>setAuthUser(session?.user||null));
-function authError(e){return e?.message||'Authentication failed. Please try again.'}
+function authError(e){
+ const m=(e?.message||'').toLowerCase();
+ if(m.includes('email not confirmed'))return 'Your email is not confirmed yet. Check your inbox or use Resend confirmation below.';
+ if(m.includes('invalid login credentials'))return 'Email or password is incorrect. If you just signed up, confirm your email first.';
+ if(m.includes('rate limit')||m.includes('too many requests')||m.includes('after 10 seconds'))return 'Too many email requests. Wait 60 seconds before trying again.';
+ if(m.includes('user already registered'))return 'This email already has an account. Switch to Sign in.';
+ return e?.message||'Authentication failed. Please try again.';
+}
+const AUTH_REDIRECT='https://codecrew-lab.github.io/blobchaos/';
+async function resendConfirmation(){
+ const email=$('siemail').value.trim();
+ if(!email){$('sie').textContent='Enter your email address first.';return}
+ const b=$('resendConfirm');b.disabled=true;$('sie').textContent='Sending confirmation email…';
+ try{
+  const {error}=await supa.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT}});
+  if(error)throw error;
+  $('sie').textContent='Confirmation email sent. Check Inbox and Spam.';
+ }catch(e){$('sie').textContent=authError(e)}finally{b.disabled=false}
+}
 function openSI(){ $('end').classList.add('off');$('ov').classList.add('off');$('lb').classList.add('off');$('si').classList.remove('off');$('sie').textContent='';$('sih').textContent=authMode==='signup'?'CREATE ACCOUNT':'SIGN IN';$('sgo').textContent=authMode==='signup'?'Create account':'Sign in';$('authswitch').textContent=authMode==='signup'?'Already have an account? Sign in':'Create an account';$('sin').style.display=authMode==='signup'?'block':'none';}
 async function authSubmit(){
+ $('resendConfirm').style.display='none';
  const email=$('siemail').value.trim(),password=$('sipass').value,n=$('sin').value.trim().slice(0,12);
  if(!email||!password){$('sie').textContent='Enter your email and password.';return}
  if(password.length<6){$('sie').textContent='Password must be at least 6 characters.';return}
@@ -1725,12 +1744,12 @@ async function authSubmit(){
  $('sgo').disabled=true;$('sie').textContent='Please wait…';
  try{
   let result;
-  if(authMode==='signup')result=await supa.auth.signUp({email,password,options:{data:{display_name:n}}});
+  if(authMode==='signup')result=await supa.auth.signUp({email,password,options:{data:{display_name:n},emailRedirectTo:AUTH_REDIRECT}});
   else result=await supa.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
   if(result.data.session){setAuthUser(result.data.user);$('si').classList.add('off');if(pend&&over&&score>0){pend=false;try{await post();$('end').classList.remove('off')}catch(e){$('end').classList.remove('off');$('nsm').textContent='Could not post score: '+e.message}}else if(authIntent==='race'){authIntent='leaderboard';showRacePanel()}else if(pend){pend=false;await showLB()}else if(activeRace)showRacePanel();else showLB();}
   else{$('sie').textContent='Account created. Check your email to confirm, then sign in.';authMode='signin';$('sih').textContent='CHECK YOUR EMAIL';$('sgo').textContent='Sign in';$('authswitch').textContent='Create an account';$('sin').style.display='none';}
- }catch(e){$('sie').textContent=authError(e)}finally{$('sgo').disabled=false}
+ }catch(e){$('sie').textContent=authError(e);if((e?.message||'').toLowerCase().includes('email not confirmed'))$('resendConfirm').style.display='inline-block'}finally{$('sgo').disabled=false}
 }
 function fin(){
   if(activeRace&&activeRace.status==='running')submitRaceScore();
