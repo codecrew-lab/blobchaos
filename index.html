@@ -99,22 +99,11 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 #csk{position:absolute;top:10px;right:12px;z-index:2;font-size:13px;padding:6px 12px;background:rgba(0,0,0,.5);color:#fff;box-shadow:none}
 </style>
 <style id="score-race-style">
-#race{position:fixed;inset:0;z-index:80;background:#100522ee;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
-#race.off{display:none!important}#racebox{width:min(560px,100%);max-height:92vh;overflow:auto;background:#241044;border:2px solid #ffe14a;border-radius:22px;padding:22px;color:#fff4d6;box-shadow:0 18px 60px #0009;font-family:system-ui,sans-serif}
-#racebox h2{font-family:'Bungee',Impact,sans-serif;text-align:center;margin:0 0 8px;color:#ffe14a}
-#racebox p{line-height:1.45;text-align:center}
-#racebox input,#si input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #8c70b4;background:#17082c;color:#fff;font:600 16px system-ui;margin:6px 0}
-#racebox .raceactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
-#racebox button,#si button{cursor:pointer}
-#racecode{font:900 30px 'Bungee',sans-serif;letter-spacing:7px;text-align:center;color:#3dffc0;padding:10px}
-#racestatus{font-weight:800;text-align:center;margin:8px}
-#raceplayers{display:grid;gap:7px;margin:12px 0}
-#raceplayers .rp{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:#17082c;border-radius:10px}
-#racemsg,#sie{min-height:22px;color:#ffe14a;text-align:center;font:600 13px system-ui}
+#si input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #8c70b4;background:#17082c;color:#fff;font:600 16px system-ui;margin:6px 0}
+#si button{cursor:pointer}
 #si p{font:14px/1.4 system-ui,sans-serif}
 #si input{max-width:360px}
 #authswitch{background:transparent!important;box-shadow:none!important;color:#3dffc0!important;text-decoration:underline}
-@media(max-width:520px){#racebox{padding:16px}#racebox .raceactions button{flex:1 1 42%}}
 </style>
 
 <style id="pwa-install-style">
@@ -145,12 +134,11 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
   <p id="m">Drag to steer your blob. Eat stars, dodge spikes, grab rainbows for slow-mo and blue bubbles for a shield. Bosses and gravity flips are coming.</p>
   <div id="modes" class="row"><button class="chip on" data-m="classic">Classic</button><button class="chip" data-m="rush">Star Rush</button><button class="chip" data-m="storm">Spike Storm</button><button class="chip" data-m="story">Story</button><button class="chip" data-m="flip">Flip Frenzy</button></div><button id="sload" class="sm" style="display:none"></button><button id="shb" class="sm">🛍 Shop</button><button id="gsb" class="sm">🔫 Gun Shop</button>
   <button id="go">Play</button>
-  <div class="row"><button id="sk" style="font-size:16px;padding:10px 22px;background:var(--mint);box-shadow:0 4px 0 #1f9f78">Skin: Slime</button><button id="buy" class="sm" style="display:none"></button><button id="tr" class="sm">Trail</button><button id="lbb" class="sm">Scores</button><button id="raceopen" class="sm">🏁 Score Race</button></div>
+  <div class="row"><button id="sk" style="font-size:16px;padding:10px 22px;background:var(--mint);box-shadow:0 4px 0 #1f9f78">Skin: Slime</button><button id="buy" class="sm" style="display:none"></button><button id="tr" class="sm">Trail</button><button id="lbb" class="sm">Scores</button></div>
   <div class="row"><button id="ab" class="sm">Ability</button></div>
 </div>
 <div id="end" class="off"><h1 id="et">BLOB DOWN!</h1><div id="ecard"></div><div id="enm"><span id="nsm" style="font-family:system-ui,sans-serif;font-weight:700;font-size:15px;max-width:30ch"></span><button id="sv" class="sm">Save score</button></div><div class="row"><button id="again">Again</button><button id="mn" class="sm">Menu</button></div></div>
 <div id="si" class="off"><h1 id="sih">SIGN IN</h1><p id="sit">Sign in or create an account to access global scores and Score Race.</p><input id="sin" maxlength="12" placeholder="player name (max 12)" aria-label="Player name" autocomplete="nickname"><input id="siemail" type="email" placeholder="Email address" autocomplete="email"><input id="sipass" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password"><div id="sie" role="alert"></div><div class="row"><button id="sgo">Sign in</button><button id="scx" class="sm">Cancel</button></div><div class="row"><button id="authswitch" class="sm">Create an account</button><button id="resendConfirm" class="sm" style="display:none">Resend confirmation</button></div></div>
-<div id="race" class="off"><div id="racebox"><h2>🏁 SCORE RACE</h2><p>Play separately. Same mode. Highest score wins.</p><div id="racehome"><div class="raceactions"><button id="racecreate">Create room</button><button id="racejoin">Join room</button></div><input id="racecodein" maxlength="6" placeholder="Enter 6-character room code" style="text-transform:uppercase;text-align:center;letter-spacing:4px"><div id="racemsg" role="status"></div></div><div id="raceactive" style="display:none"><div id="racecode"></div><div id="racestatus">Waiting for players…</div><div id="raceplayers"></div><div class="raceactions"><button id="racestart">Start race</button><button id="racecopy" class="sm">Copy code</button><button id="raceclose" class="sm">Close</button></div><p id="racehint" style="font-size:13px"></p></div><div class="raceactions"><button id="raceback" class="sm">Back to game</button></div></div></div>
 <div id="lb" class="off"><h1 id="lbt">Classic</h1><div id="lbl"></div><div class="row"><button id="so" class="sm"></button><button id="lbx" class="sm">Back</button></div></div>
 <button id="svb" style="display:none">💾 SAVE</button>
 <div id="shop"><div id="shh">SHOP <span id="shc"></span></div><div id="shg"></div><button id="shx" class="sm">Back</button></div><div id="gshop"><div id="gsh">GUN SHOP <span id="gsc"></span></div><div id="gsl"></div><div id="gsg"></div><button id="gsx" class="sm">Back</button></div>
@@ -162,7 +150,7 @@ const cv=document.getElementById('c'),x=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const SB_URL='https://kckqkqjrojyogtthpnfk.supabase.co';
 const SB_KEY='sb_publishable_JclEQmi1S9_B159-kGvT5g_rt1uD-BU';
-let playerId='',authUser=null,authMode='signin',authIntent='leaderboard',activeRace=null,raceChannel=null,racePoll=null,raceLaunched=false,raceSubmitting=false;
+let playerId='',authUser=null,authMode='signin';
 const supa=window.supabase.createClient(SB_URL,SB_KEY);
 async function sbRequest(path,options={}){
   const {data:{session}}=await supa.auth.getSession();
@@ -1747,12 +1735,11 @@ async function authSubmit(){
   if(authMode==='signup')result=await supa.auth.signUp({email,password,options:{data:{display_name:n},emailRedirectTo:AUTH_REDIRECT}});
   else result=await supa.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
-  if(result.data.session){setAuthUser(result.data.user);$('si').classList.add('off');if(pend&&over&&score>0){pend=false;try{await post();$('end').classList.remove('off')}catch(e){$('end').classList.remove('off');$('nsm').textContent='Could not post score: '+e.message}}else if(authIntent==='race'){authIntent='leaderboard';showRacePanel()}else if(pend){pend=false;await showLB()}else if(activeRace)showRacePanel();else showLB();}
+  if(result.data.session){setAuthUser(result.data.user);$('si').classList.add('off');if(pend&&over&&score>0){pend=false;try{await post();$('end').classList.remove('off')}catch(e){$('end').classList.remove('off');$('nsm').textContent='Could not post score: '+e.message}}else if(pend){pend=false;await showLB()}else showLB();}
   else{$('sie').textContent='Account created. Check your email to confirm, then sign in.';authMode='signin';$('sih').textContent='CHECK YOUR EMAIL';$('sgo').textContent='Sign in';$('authswitch').textContent='Create an account';$('sin').style.display='none';}
  }catch(e){$('sie').textContent=authError(e);if((e?.message||'').toLowerCase().includes('email not confirmed'))$('resendConfirm').style.display='inline-block'}finally{$('sgo').disabled=false}
 }
 function fin(){
-  if(activeRace&&activeRace.status==='running')submitRaceScore();
   $('again').style.display='';
   const n=SK[skin].n,old=bm[mode]||0,nb=score>old,ot=bm['t_'+mode]||0,nt=t>ot;if(nt){bm['t_'+mode]=t;SV('blobBM',bm)}
   if(nb){bm[mode]=score;SV('blobBM',bm)}
@@ -1783,68 +1770,9 @@ async function showLB(){
 $('sv').onclick=async()=>{const b=$('sv');if(b.disabled)return;if(!authUser){pend=true;authMode='signin';authIntent='leaderboard';openSI();$('sie').textContent='Sign in to save your score.';return}b.disabled=true;b.textContent='Posting…';try{await post();b.textContent='Posted!';setTimeout(showLB,350)}catch(error){$('nsm').textContent='Could not post score: '+(error.message||'try again');b.disabled=false;b.textContent='Retry score';console.error(error)}};
 $('sgo').onclick=authSubmit;
 $('authswitch').onclick=()=>{authMode=authMode==='signup'?'signin':'signup';$('sie').textContent='';$('sih').textContent=authMode==='signup'?'CREATE ACCOUNT':'SIGN IN';$('sgo').textContent=authMode==='signup'?'Create account':'Sign in';$('authswitch').textContent=authMode==='signup'?'Already have an account? Sign in':'Create an account';$('sin').style.display=authMode==='signup'?'block':'none'};
-$('scx').onclick=()=>{const w=pend;pend=false;$('si').classList.add('off');if(w&&over)$('end').classList.remove('off');else if(activeRace)showRacePanel();else $('ov').classList.remove('off')};
-$('so').onclick=async()=>{if(authUser){await supa.auth.signOut();setAuthUser(null);if(activeRace){activeRace=null;stopRaceUpdates()}$('lb').classList.add('off');$('ov').classList.remove('off');who()}else{authMode='signin';authIntent='leaderboard';openSI()}};
+$('scx').onclick=()=>{const w=pend;pend=false;$('si').classList.add('off');if(w&&over)$('end').classList.remove('off');else $('ov').classList.remove('off')};
+$('so').onclick=async()=>{if(authUser){await supa.auth.signOut();setAuthUser(null);$('lb').classList.add('off');$('ov').classList.remove('off');who()}else{authMode='signin';authIntent='leaderboard';openSI()}};
 $('lbb').onclick=showLB;
-
-function stopRaceUpdates(){if(racePoll){clearInterval(racePoll);racePoll=null}if(raceChannel){supa.removeChannel(raceChannel);raceChannel=null}}
-function showRacePanel(){ $('si').classList.add('off');$('lb').classList.add('off');$('end').classList.add('off');$('ov').classList.add('off');$('race').classList.remove('off');$('racehome').style.display=activeRace?'none':'block';$('raceactive').style.display=activeRace?'block':'none';if(activeRace)refreshRace()}
-function raceMessage(t){$('racemsg').textContent=t||''}
-async function raceCreate(){
- if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to create a race room.';return}
- raceMessage('Creating room…');
- try{const {data,error}=await supa.rpc('create_score_race',{p_display_name:prof.n,p_game_mode:mode});if(error)throw error;const row=Array.isArray(data)?data[0]:data;activeRace={id:row.room_id,code:row.room_code,host:true,mode,status:'waiting'};raceLaunched=false;raceSubmitting=false;showRacePanel();startRaceUpdates()}catch(e){raceMessage(e.message||'Could not create room')}
-}
-async function raceJoin(){
- if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to join a race.';return}
- const code=$('racecodein').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){raceMessage('Enter a valid 6-character code.');return}
- raceMessage('Joining room…');
- try{const {data,error}=await supa.rpc('join_score_race',{p_room_code:code,p_display_name:prof.n});if(error)throw error;activeRace={id:data,code,host:false,mode:null,status:'waiting'};raceLaunched=false;raceSubmitting=false;showRacePanel();startRaceUpdates()}catch(e){raceMessage(e.message||'Could not join room')}
-}
-function startRaceUpdates(){
- stopRaceUpdates();
- raceChannel=supa.channel('blob-race-'+activeRace.id).on('postgres_changes',{event:'*',schema:'public',table:'game_room_players',filter:'room_id=eq.'+activeRace.id},()=>refreshRace()).subscribe();
- racePoll=setInterval(refreshRace,1800);refreshRace();
-}
-async function refreshRace(){
- if(!activeRace||!authUser)return;
- try{
-  const {data:room,error:re}=await supa.from('game_rooms').select('id,room_code,game_mode,status,host_id,ends_at').eq('id',activeRace.id).single();if(re)throw re;
-  const {data:players,error:pe}=await supa.from('game_room_players').select('player_id,display_name,score,submitted_at').eq('room_id',activeRace.id).order('joined_at',{ascending:true});if(pe)throw pe;
-  activeRace.mode=room.game_mode;activeRace.status=room.status;activeRace.ends_at=room.ends_at;activeRace.players=players;
-  $('racehome').style.display='none';$('raceactive').style.display='block';$('racecode').textContent=room.room_code;
-  const done=players.filter(p=>p.score!==null).length;
-  if(room.status==='waiting')$('racestatus').textContent='Waiting for players · '+players.length+' joined';
-  else if(room.status==='running')$('racestatus').textContent='RACE LIVE · '+done+'/'+players.length+' finished';
-  else $('racestatus').textContent='RACE COMPLETE';
-  $('raceplayers').textContent='';
-  const ranked=[...players].sort((a,b)=>(b.score??-1)-(a.score??-1));
-  ranked.forEach((p,i)=>{const d=document.createElement('div'),n=document.createElement('span'),s=document.createElement('strong');d.className='rp';n.textContent=(p.score!==null?(i+1)+'. ':'')+p.display_name;s.textContent=p.score===null?'Playing…':p.score.toLocaleString();d.append(n,s);$('raceplayers').append(d)});
-  const winner=ranked.find(p=>p.score!==null);
-  $('racehint').textContent=room.status==='completed'?(winner?'🏆 Winner: '+winner.display_name+' · '+winner.score.toLocaleString():'Race finished'):(room.status==='running'?'Finish your run before the timer ends.':'Share this code with your friends. The host can start when at least 2 players have joined.');
-  $('racestart').style.display=room.status==='waiting'&&room.host_id===authUser.id?'inline-block':'none';
-  $('racestart').disabled=players.length<2;
-  if(room.status==='running'&&room.ends_at&&Date.now()>=new Date(room.ends_at).getTime()){await supa.rpc('expire_score_race',{p_room_id:activeRace.id});return}if(room.status==='running'&&!raceLaunched)launchRace(room.game_mode,room.ends_at);
-  if(room.status==='completed'&&raceLaunched){raceLaunched=false;running=false}
- }catch(e){$('racestatus').textContent='Could not refresh room';$('racehint').textContent=e.message||'Check your connection.'}
-}
-function launchRace(gameMode,endsAt){
- if(raceLaunched)return;raceLaunched=true;mode=gameMode;modeUI();reset();$('race').classList.add('off');$('ov').classList.add('off');running=true;over=false;sfx('start');
- const ms=Math.max(0,new Date(endsAt).getTime()-Date.now()-1800);
- setTimeout(()=>{if(activeRace&&raceLaunched&&!raceSubmitting&&!over){running=false;over=true;fin();$('end').classList.remove('off')}},ms);
-}
-async function submitRaceScore(){
- if(!activeRace||activeRace.status!=='running'||raceSubmitting||!authUser)return;
- raceSubmitting=true;
- try{const {error}=await supa.rpc('submit_score_race',{p_room_id:activeRace.id,p_score:Math.min(1000000,Math.floor(score))});if(error)throw error;try{await post()}catch(globalError){console.warn('Race score saved, but global leaderboard posting failed:',globalError)}$('sv').style.display='none';$('nsm').textContent='Race score submitted! Check the live standings.';setTimeout(()=>{if(activeRace)showRacePanel()},900)}
- catch(e){raceSubmitting=false;$('nsm').textContent='Race score could not be submitted: '+(e.message||'try again')}
-}
-$('raceopen').onclick=()=>{if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to use Score Race.';return}showRacePanel()};
-$('racecreate').onclick=raceCreate;$('racejoin').onclick=raceJoin;
-$('racestart').onclick=async()=>{if(!activeRace)return;$('racestart').disabled=true;try{const {error}=await supa.rpc('start_score_race',{p_room_id:activeRace.id});if(error)throw error;await refreshRace()}catch(e){$('racehint').textContent=e.message||'Could not start race';$('racestart').disabled=false}};
-$('racecopy').onclick=()=>{if(activeRace?.code&&navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRace.code).then(()=>{$('racehint').textContent='Room code copied!'}).catch(()=>{$('racehint').textContent='Room code: '+activeRace.code})};
-$('raceclose').onclick=()=>{$('race').classList.add('off');$('ov').classList.remove('off')};
-$('raceback').onclick=()=>{$('race').classList.add('off');$('ov').classList.remove('off')};
 
 $('lbx').onclick=()=>{$('lb').classList.add('off');$('ov').classList.remove('off')};
 $('again').onclick=()=>{$('end').classList.add('off');reset();running=true;sfx('again')};
