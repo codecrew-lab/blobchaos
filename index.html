@@ -141,11 +141,11 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const SB_URL='https://kckqkqjrojyogtthpnfk.supabase.co';
-const SB_KEY='sb_publishable_JclEQmi1S1B159-kGvT5g_rt1uD-BU';
+const SB_KEY='sb_publishable_JclEQmi1S9_B159-kGvT5g_rt1uD-BU';
 let playerId='';
 try{playerId=localStorage.getItem('blobChaosPlayerId')||'';if(!playerId){playerId=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem('blobChaosPlayerId',playerId)}}catch(e){playerId='00000000-0000-4000-8000-000000000001'}
 async function sbRequest(path,options={}){
-  const response=await fetch(SB_URL+'/rest/v1/'+path,{...options,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',...(options.headers||{})}});
+  const response=await fetch(SB_URL+'/rest/v1/'+path,{...options,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(options.headers||{})}});
   if(!response.ok)throw new Error('Supabase request failed ('+response.status+')');
   return response.status===204?null:response.json();
 }
