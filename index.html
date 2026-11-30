@@ -162,7 +162,7 @@ const cv=document.getElementById('c'),x=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const SB_URL='https://kckqkqjrojyogtthpnfk.supabase.co';
 const SB_KEY='sb_publishable_JclEQmi1S9_B159-kGvT5g_rt1uD-BU';
-let playerId='',authUser=null,authMode='signin',activeRace=null,raceChannel=null,racePoll=null,raceLaunched=false,raceSubmitting=false;
+let playerId='',authUser=null,authMode='signin',authIntent='leaderboard',activeRace=null,raceChannel=null,racePoll=null,raceLaunched=false,raceSubmitting=false;
 const supa=window.supabase.createClient(SB_URL,SB_KEY);
 async function sbRequest(path,options={}){
   const {data:{session}}=await supa.auth.getSession();
@@ -1728,7 +1728,7 @@ async function authSubmit(){
   if(authMode==='signup')result=await supa.auth.signUp({email,password,options:{data:{display_name:n}}});
   else result=await supa.auth.signInWithPassword({email,password});
   if(result.error)throw result.error;
-  if(result.data.session){setAuthUser(result.data.user);$('si').classList.add('off');if(pend&&over&&score>0){pend=false;await post()}else if(pend){pend=false;await showLB()}else if(activeRace)showRacePanel();else showLB();}
+  if(result.data.session){setAuthUser(result.data.user);$('si').classList.add('off');if(pend&&over&&score>0){pend=false;try{await post();$('end').classList.remove('off')}catch(e){$('end').classList.remove('off');$('nsm').textContent='Could not post score: '+e.message}}else if(authIntent==='race'){authIntent='leaderboard';showRacePanel()}else if(pend){pend=false;await showLB()}else if(activeRace)showRacePanel();else showLB();}
   else{$('sie').textContent='Account created. Check your email to confirm, then sign in.';authMode='signin';$('sih').textContent='CHECK YOUR EMAIL';$('sgo').textContent='Sign in';$('authswitch').textContent='Create an account';$('sin').style.display='none';}
  }catch(e){$('sie').textContent=authError(e)}finally{$('sgo').disabled=false}
 }
@@ -1772,12 +1772,12 @@ function stopRaceUpdates(){if(racePoll){clearInterval(racePoll);racePoll=null}if
 function showRacePanel(){ $('si').classList.add('off');$('lb').classList.add('off');$('end').classList.add('off');$('ov').classList.add('off');$('race').classList.remove('off');$('racehome').style.display=activeRace?'none':'block';$('raceactive').style.display=activeRace?'block':'none';if(activeRace)refreshRace()}
 function raceMessage(t){$('racemsg').textContent=t||''}
 async function raceCreate(){
- if(!authUser){authMode='signin';openSI();$('sie').textContent='Sign in to create a race room.';return}
+ if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to create a race room.';return}
  raceMessage('Creating room…');
  try{const {data,error}=await supa.rpc('create_score_race',{p_display_name:prof.n,p_game_mode:mode});if(error)throw error;const row=Array.isArray(data)?data[0]:data;activeRace={id:row.room_id,code:row.room_code,host:true,mode,status:'waiting'};raceLaunched=false;raceSubmitting=false;showRacePanel();startRaceUpdates()}catch(e){raceMessage(e.message||'Could not create room')}
 }
 async function raceJoin(){
- if(!authUser){authMode='signin';openSI();$('sie').textContent='Sign in to join a race.';return}
+ if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to join a race.';return}
  const code=$('racecodein').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){raceMessage('Enter a valid 6-character code.');return}
  raceMessage('Joining room…');
  try{const {data,error}=await supa.rpc('join_score_race',{p_room_code:code,p_display_name:prof.n});if(error)throw error;activeRace={id:data,code,host:false,mode:null,status:'waiting'};raceLaunched=false;raceSubmitting=false;showRacePanel();startRaceUpdates()}catch(e){raceMessage(e.message||'Could not join room')}
@@ -1805,22 +1805,22 @@ async function refreshRace(){
   $('racehint').textContent=room.status==='completed'?(winner?'🏆 Winner: '+winner.display_name+' · '+winner.score.toLocaleString():'Race finished'):(room.status==='running'?'Finish your run before the timer ends.':'Share this code with your friends. The host can start when at least 2 players have joined.');
   $('racestart').style.display=room.status==='waiting'&&room.host_id===authUser.id?'inline-block':'none';
   $('racestart').disabled=players.length<2;
-  if(room.status==='running'&&!raceLaunched)launchRace(room.game_mode,room.ends_at);
+  if(room.status==='running'&&room.ends_at&&Date.now()>=new Date(room.ends_at).getTime()){await supa.rpc('expire_score_race',{p_room_id:activeRace.id});return}if(room.status==='running'&&!raceLaunched)launchRace(room.game_mode,room.ends_at);
   if(room.status==='completed'&&raceLaunched){raceLaunched=false;running=false}
  }catch(e){$('racestatus').textContent='Could not refresh room';$('racehint').textContent=e.message||'Check your connection.'}
 }
 function launchRace(gameMode,endsAt){
  if(raceLaunched)return;raceLaunched=true;mode=gameMode;modeUI();reset();$('race').classList.add('off');$('ov').classList.add('off');running=true;over=false;sfx('start');
- const ms=Math.max(0,new Date(endsAt).getTime()-Date.now());
+ const ms=Math.max(0,new Date(endsAt).getTime()-Date.now()-1800);
  setTimeout(()=>{if(activeRace&&raceLaunched&&!raceSubmitting&&!over){running=false;over=true;fin();$('end').classList.remove('off')}},ms);
 }
 async function submitRaceScore(){
  if(!activeRace||activeRace.status!=='running'||raceSubmitting||!authUser)return;
  raceSubmitting=true;
- try{const {error}=await supa.rpc('submit_score_race',{p_room_id:activeRace.id,p_score:Math.min(1000000,Math.floor(score))});if(error)throw error;$('nsm').textContent='Race score submitted! Check the live standings.';setTimeout(()=>{if(activeRace)showRacePanel()},900)}
+ try{const {error}=await supa.rpc('submit_score_race',{p_room_id:activeRace.id,p_score:Math.min(1000000,Math.floor(score))});if(error)throw error;try{await post()}catch(globalError){console.warn('Race score saved, but global leaderboard posting failed:',globalError)}$('sv').style.display='none';$('nsm').textContent='Race score submitted! Check the live standings.';setTimeout(()=>{if(activeRace)showRacePanel()},900)}
  catch(e){raceSubmitting=false;$('nsm').textContent='Race score could not be submitted: '+(e.message||'try again')}
 }
-$('raceopen').onclick=()=>{if(!authUser){authMode='signin';openSI();$('sie').textContent='Sign in to use Score Race.';return}showRacePanel()};
+$('raceopen').onclick=()=>{if(!authUser){authMode='signin';authIntent='race';openSI();$('sie').textContent='Sign in to use Score Race.';return}showRacePanel()};
 $('racecreate').onclick=raceCreate;$('racejoin').onclick=raceJoin;
 $('racestart').onclick=async()=>{if(!activeRace)return;$('racestart').disabled=true;try{const {error}=await supa.rpc('start_score_race',{p_room_id:activeRace.id});if(error)throw error;await refreshRace()}catch(e){$('racehint').textContent=e.message||'Could not start race';$('racestart').disabled=false}};
 $('racecopy').onclick=()=>{if(activeRace?.code&&navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRace.code).then(()=>{$('racehint').textContent='Room code copied!'}).catch(()=>{$('racehint').textContent='Room code: '+activeRace.code})};
