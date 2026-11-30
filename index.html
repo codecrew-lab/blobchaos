@@ -131,7 +131,7 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
   <div class="row"><button id="ab" class="sm">Ability</button></div>
 </div>
 <div id="end" class="off"><h1 id="et">BLOB DOWN!</h1><div id="ecard"></div><div id="enm"><span id="nsm" style="font-family:system-ui,sans-serif;font-weight:700;font-size:15px;max-width:30ch"></span><button id="sv" class="sm">Save score</button></div><div class="row"><button id="again">Again</button><button id="mn" class="sm">Menu</button></div></div>
-<div id="si" class="off"><h1>SIGN IN</h1><p>Your name and email stay on this device only. They are not verified.</p><input id="sin" maxlength="12" placeholder="player name" aria-label="Player name" autocomplete="nickname"><input id="sim" type="email" placeholder="you@email.com" aria-label="Email" autocomplete="email"><div id="sie" role="alert"></div><div class="row"><button id="sgo">Sign in</button><button id="scx" class="sm">Cancel</button></div></div>
+<div id="si" class="off"><h1>SIGN IN</h1><p>Choose a public player name to post your score to the worldwide leaderboard. No account required.</p><input id="sin" maxlength="12" placeholder="player name" aria-label="Player name" autocomplete="nickname"><div id="sie" role="alert"></div><div class="row"><button id="sgo">Sign in</button><button id="scx" class="sm">Cancel</button></div></div>
 <div id="lb" class="off"><h1 id="lbt">Classic</h1><div id="lbl"></div><div class="row"><button id="so" class="sm"></button><button id="lbx" class="sm">Back</button></div></div>
 <button id="svb" style="display:none">💾 SAVE</button>
 <div id="shop"><div id="shh">SHOP <span id="shc"></span></div><div id="shg"></div><button id="shx" class="sm">Back</button></div><div id="gshop"><div id="gsh">GUN SHOP <span id="gsc"></span></div><div id="gsl"></div><div id="gsg"></div><button id="gsx" class="sm">Back</button></div>
@@ -140,6 +140,15 @@ button:focus-visible{outline:4px solid var(--mint);outline-offset:4px}
 (()=>{
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 const $=id=>document.getElementById(id);
+const SB_URL='https://kckqkqjrojyogtthpnfk.supabase.co';
+const SB_KEY='sb_publishable_JclEQmi1S1B159-kGvT5g_rt1uD-BU';
+let playerId='';
+try{playerId=localStorage.getItem('blobChaosPlayerId')||'';if(!playerId){playerId=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem('blobChaosPlayerId',playerId)}}catch(e){playerId='00000000-0000-4000-8000-000000000001'}
+async function sbRequest(path,options={}){
+  const response=await fetch(SB_URL+'/rest/v1/'+path,{...options,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',...(options.headers||{})}});
+  if(!response.ok)throw new Error('Supabase request failed ('+response.status+')');
+  return response.status===204?null:response.json();
+}
 let W,H,dpr;
 function rs(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',rs);rs();
@@ -1693,25 +1702,28 @@ function fin(){
   $('enm').style.display=score>0?'flex':'none';
   b.textContent=prof?'Post as '+prof.n:'Sign in to post';
 }
-function post(){
-  const L=lb[mode]||[],u=prof.e.toLowerCase(),i=L.findIndex(e=>e.u===u);
-  if(i>=0){if(score>L[i].s){L[i].s=score;L[i].k=SK[skin].n}L[i].n=prof.n}else L.push({n:prof.n,u,s:score,k:SK[skin].n});
-  L.sort((a,b)=>b.s-a.s);lb[mode]=L.slice(0,10);SV('blobLB',lb);
+async function post(){
+  if(!prof||!Number.isFinite(score)||score<=0)throw new Error('No valid score to submit.');
+  await sbRequest('game_scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({player_id:playerId,display_name:prof.n,game_mode:mode,score:Math.min(1000000,Math.floor(score)),skin_name:SK[skin].n})});
 }
-function showLB(){
-  const L=lb[mode]||[],box=$('lbl');$('lbt').textContent=MD[mode][0];box.textContent='';who();
-  if(!L.length)box.textContent='No scores yet. Be the first.';
-  L.forEach((e,i)=>{const d=document.createElement('div'),a=document.createElement('span'),c=document.createElement('span');a.textContent=(i+1)+'. '+e.n+(e.k?' ('+e.k+')':'');c.textContent=e.s;if(prof&&e.u===prof.e.toLowerCase())d.style.color='var(--zap)';d.append(a,c);box.appendChild(d)});
+async function showLB(){
+  const currentMode=mode,box=$('lbl');$('lbt').textContent=MD[currentMode][0];box.textContent='Loading global scores…';who();
   $('end').classList.add('off');$('ov').classList.add('off');$('si').classList.add('off');$('lb').classList.remove('off');
+  try{
+    const rows=await sbRequest('game_scores?select=player_id,display_name,score,skin_name&game_mode=eq.'+encodeURIComponent(currentMode)+'&order=score.desc,created_at.asc&limit=10');
+    if(mode!==currentMode)return;
+    box.textContent='';
+    if(!rows.length)box.textContent='No scores yet. Be the first!';
+    rows.forEach((entry,i)=>{const d=document.createElement('div'),a=document.createElement('span'),c=document.createElement('span');a.textContent=(i+1)+'. '+entry.display_name+(entry.skin_name?' ('+entry.skin_name+')':'');c.textContent=entry.score;if(entry.player_id===playerId)d.style.color='var(--zap)';d.append(a,c);box.appendChild(d)});
+  }catch(error){box.textContent='Global scores are temporarily unavailable. Please try again.';console.error(error)}
 }
 function openSI(){$('end').classList.add('off');$('ov').classList.add('off');$('lb').classList.add('off');$('si').classList.remove('off');$('sie').textContent=''}
-$('sv').onclick=()=>{const b=$('sv');if(b.disabled)return;if(!prof){pend=true;openSI();return}post();b.textContent='Posted!';b.disabled=true;setTimeout(showLB,500)};
-$('sgo').onclick=()=>{
-  const n=$('sin').value.trim().slice(0,12),m=$('sim').value.trim();
+$('sv').onclick=async()=>{const b=$('sv');if(b.disabled)return;if(!prof){pend=true;openSI();return}b.disabled=true;b.textContent='Posting…';try{await post();b.textContent='Posted!';setTimeout(showLB,350)}catch(error){$('nsm').textContent='Could not post score. Check your connection and try again.';b.disabled=false;b.textContent='Retry score';console.error(error)}};
+$('sgo').onclick=async()=>{
+  const n=$('sin').value.trim().slice(0,12);
   if(!n){$('sie').textContent='Pick a player name.';return}
-  if(!okMail(m)){$('sie').textContent='Enter a valid email address.';return}
-  prof={n,e:m};SV('blobProf',prof);
-  if(pend&&over&&score>0){pend=false;post()}else pend=false;
+  prof={n};SV('blobProf',prof);
+  if(pend&&over&&score>0){pend=false;try{await post()}catch(error){$('sie').textContent='Could not post score. Please try again.';console.error(error);return}}else pend=false;
   showLB();
 };
 $('scx').onclick=()=>{const w=pend;pend=false;$('si').classList.add('off');if(w&&over)$('end').classList.remove('off');else showLB()};
